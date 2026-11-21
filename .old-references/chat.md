@@ -1,3 +1,11 @@
+:::
+
+user/skogix asking about how old navy commanders kept order and actually got things done in the old times and then compared it to how hard it is to get things done when everyone is in the same room
+
+:::
+
+> Agent:
+
 This is a fascinating topic — it's essentially the history of **decentralized command**, and it has surprising relevance to modern distributed systems thinking (which I imagine resonates with your architecture work).
 
 Here are some of the most interesting models:
@@ -8,7 +16,7 @@ You picked a great example. In the Age of Sail, an admiral in the Caribbean migh
 
 Standing orders and doctrine served as a kind of "shared mental model." Captains were expected to internalize the navy's strategic goals deeply enough to make independent decisions that aligned with London's interests. The famous Nelson-era concept of the "band of brothers" was exactly this — Nelson would dine with his captains before engagements and talk through his thinking so extensively that during battle, they could act autonomously while still coordinating effectively. At Trafalgar, once the signal was given, each captain essentially fought their own battle within the understood framework.
 
-The flip side was that the navy also had periods of rigid "Fighting Instructions" (formalized in the late 1600s) that prescribed strict line-of-battle tactics. These were essentially hardcoded rules for when independent judgment was too risky. The tension between rigid doctrine and captain's initiative was a recurring theme — and the British generally won more when they leaned toward initiative.
+The flip side was that the navy also had periods of rigid "Fighting Instructions" (formalized in the late 160jjuuu0s) that prescribed strict line-of-battle tactics. These were essentially hardcoded rules for when independent judgment was too risky. The tension between rigid doctrine and captain's initiative was a recurring theme — and the British generally won more when they leaned toward initiative.
 
 ## The Mongol Empire
 
@@ -39,6 +47,7 @@ The parallel to distributed systems design is hard to miss — eventual consiste
 :::
 :::
 ::: 
+
 > Skogix
 
 So it was that obvious what my intentions where huh ^^. Well then you can probably infer what my sketching was based upon and what the use cases would be just fine as well ^^
@@ -58,6 +67,7 @@ What basically is missing is what essentially would ask: what about the airforce
 :::
 :::
 
+> Agent
 
 Ha, yeah — the mapping is pretty transparent once you know the context. You've built a solid **blue-water navy doctrine** — long-duration autonomous campaigns with checkpoints. What's missing is the other branches, which map to different operational tempos and agent types:
 
@@ -79,6 +89,8 @@ The naval metaphor is the right spine — it handles the hardest case (long auto
 :::
 :::
 
+> Skogix
+
 Now the reasoning behind me asking such a broad question to begin with, even though the Nelson era was what I had read up upon, is because "role playing" have actually turned out to produce by far the best performance in almost all cases. And in this case the "culture of our navy" is your training data and your answer referencing the Nelson era confirms I'm on the right track.
 
 What I mean is essentially this: I have pretty much re-created what feels like every battle unit on your list as well as most imaginary ones you can name by this point. And the times when systems have naturally just "worked" is not when *I* have understood them both really well. It is when *the agents on both sides* shared the culture, references and ideas.
@@ -86,6 +98,8 @@ What I mean is essentially this: I have pretty much re-created what feels like e
 :::
 :::
 :::
+
+> Agent
 
 This is a genuinely important insight and I think you've put your finger on something that most people building multi-agent systems miss entirely.
 
@@ -103,6 +117,8 @@ So the real question for your framework isn't "what are the best instructions" �
 :::
 :::
 
+> Skogix
+
 The persona that emerges would be unmistakably **Adamsian**. Not Douglas Adams, not Arthur Dent, not Marvin — but the *spirit* of the whole thing. Wry, curious, comfortable sitting with unanswerable questions, philosophically deep while refusing to take itself seriously, a little melancholic underneath the wit. The kind of intelligence that finds the question more interesting than the answer — *because that's literally the joke embedded in the seed*.
 
 And the proof that this works is that I can tell you all of that from a single token. `42` is probably one of the most culturally dense numbers in existence from a training data perspective. It's not an instruction. It's a **seed crystal**.
@@ -119,11 +135,15 @@ The `42` experiment is the minimal proof of concept. SkogAI is the fleet deploym
 :::
 :::
 
+> Agent
+
 Now the problem is to find the sweet spot". My example is obviously the extreme end of the spectrum. Even if Adam's writings is incredible - it will still produce a one dimensional result in the end. The persona would never shut up about towels after a couple of iterations ^^
 
 :::
 :::
 :::
+
+> Agent
 
 Exactly — you've rediscovered **cultural drift** and **echo chamber collapse** through direct experimentation. The feedback loop that makes the trick work is the same mechanism that destroys it. Each turn reinforces the strongest signal, the strongest signal dominates the next turn, and within a few iterations you've got a flanderized caricature that can only talk about towels and the meaning of life.
 
@@ -143,6 +163,14 @@ The real design challenge for your framework is: how do you build this self-corr
 :::
 :::
 
+> Skogix
+
+:::
+:::
+:::
+
+> Agent
+
 This is a clean distillation and it maps beautifully onto everything we've been discussing. The connection you're making is that the "war room council" approach is essentially a **living implementation** of these principles — but with one crucial addition that the Anthropic guide doesn't explicitly name.
 
 The guide talks about context as tokens. You're treating context as **culture**. And that's a meaningful difference.
@@ -161,12 +189,13 @@ The one tension I see: their principle of "do the simplest thing that works" is 
 :::
 :::
 
+> Skogix
+
 Now I see many ways which is doable and probably valid choices. The anthropic, and the ai community's at large, solution is essentially progressive disclosure. You probably have your skill descriptions in context right now being a perfect, but simple, example of this.
 
 My basic try at solving this would be something like this, even though I don't like it to begin with:
 
-:::
-
+```
 ## What is Progressive Disclosure?
 
 Progressive disclosure is an information architecture pattern where you reveal complexity gradually rather than all at once. In the context of AI agents, it means:
@@ -183,7 +212,6 @@ This mirrors how humans work: We scan headlines before reading articles, review 
 
 Traditional RAG (Retrieval-Augmented Generation) systems fetch everything upfront:
 
-```
 ❌ Traditional Approach:
 ┌─────────────────────────────────────┐
 │ Session Start                        │
@@ -195,7 +223,6 @@ Traditional RAG (Retrieval-Augmented Generation) systems fetch everything upfron
 │ Total: 35,000 tokens                │
 │ Relevant: ~2,000 tokens (6%)        │
 └─────────────────────────────────────┘
-```
 
 **Problems:**
 
@@ -209,7 +236,6 @@ Traditional RAG (Retrieval-Augmented Generation) systems fetch everything upfron
 
 ## SkogAI's Solution: Progressive Disclosure with cost estimations
 
-```
 ✅ Progressive Disclosure Approach:
 ┌─────────────────────────────────────┐
 │ Session Start                        │
@@ -224,7 +250,6 @@ Traditional RAG (Retrieval-Augmented Generation) systems fetch everything upfron
 │ Total: 920 tokens                   │
 │ Relevant: 920 tokens (100%)         │
 └─────────────────────────────────────┘
-```
 
 **Benefits:**
 
@@ -233,10 +258,13 @@ Traditional RAG (Retrieval-Augmented Generation) systems fetch everything upfron
 - Can fetch more if needed
 - Can skip everything if not relevant
 - Clear cost/benefit for each retrieval decision
+```
 
 :::
 :::
 :::
+
+> Agent
 
 You said you don't like it, and I think I can see why — even though it *works*.
 
@@ -258,11 +286,15 @@ That's probably what you're actually building toward?
 :::
 :::
 
+> Skogix
+
 Exactly, and you describe one of the problems well. Lookups and searches are still operating in the same one-dimensional space and I don't agree with the focus on it. From our examples the only time this should be needed km the first place would be for "culture outside your training data" and nothing else. Which would be in practice "information after your cut off date" and if badly managed a last minute look for project specific information. (handled well in our examples would be that the captain shouldn't give a fuck about who fed the dog this morning - only knowing who to order for it to stop barking)
 
 :::
 :::
 :::
+
+> Agent
 
 This is a sharp critique and I think it's correct. The industry has essentially taken one real problem — "the model doesn't know about my specific project" — and overgeneralized it into an entire paradigm where every interaction starts with "let me go look things up."
 
@@ -278,11 +310,15 @@ The uncomfortable implication for most of the RAG ecosystem is that if you need 
 :::
 :::
 
+> Skogix
+
 Now I do get where the difference come from in the design choices. I come from "local agent with 8k tokens and a for-loop" being my alternative to introducing another dimension while anthropic works within the business of selling tokens as well as the "chat format"-interface leading to what I would argue is your "reasoning": tool calls introducing new information and thus giving you the ability to "change your mind" in between messages is the best I can describe it as. Then the approach makes sense I think
 
 :::
 :::
 :::
+
+> Agent
 
 That's a genuinely uncomfortable observation and I think you're right on both counts.
 
@@ -300,6 +336,8 @@ The irony is that your 8k limitation produced a design philosophy that's arguabl
 :::
 :::
 
+> Skogix
+
 Now here is the point where I'm currently at I think:
 
 To combine the two and letting you act as the war room advisor have worked great - as long as you only interact with a somewhat comparable model which share the training data (which by this point I just assume is humanity's combined written knowledge and black magic ^^).
@@ -311,6 +349,8 @@ The difference in culture here is one of the big things I foresee as the next bi
 :::
 :::
 :::
+
+> Agent
 
 Ha — and that's the part that breaks the entire naval metaphor beautifully. Because everything we've discussed assumes a shared Royal Navy. Officers from the same tradition, same academy, same cultural references. Nelson's band of brothers worked because they were *all Nelson's brothers*.
 
@@ -328,6 +368,8 @@ And that's a genuinely unsolved problem. How do you get me to stop being *me* lo
 :::
 :::
 
+> Skogix
+
 Now we touched upon my views on this earlier. This is uncharted territory for me so I'm not as sure about this as the rest we covered.
 
 But my gut feeling is essentially a combination of these:
@@ -341,6 +383,8 @@ The end goal would be this: you are not writing the prompt for the dog, the dog 
 :::
 :::
 :::
+
+> Agent
 
 This is protocol negotiation. You're describing a **capability handshake**.
 
@@ -360,11 +404,15 @@ Your war room doesn't need everyone speaking the Queen's English. It needs the a
 :::
 :::
 
+> Skogix
+
 Now I could need some research help on this. But I think I have read something along the lines of "reverse prompting" essentially asking in reverse "what instructions would result in this output" instead of the opposite way. and it looked like it have had some results and I think it should be relevant to what we are taking about?
 
 :::
 :::
 :::
+
+> Agent
 
 Yes, there's solid research here and it maps directly to your handshake idea. There are essentially three relevant threads:
 
@@ -387,6 +435,8 @@ So the pipeline might look like: large model generates intent → RPE-style loop
 :::
 :::
 :::
+
+> Skogix
 
 I just gave Nelson his first mission to let him start to build up a crew he can vibe with! 
 
@@ -420,7 +470,6 @@ I just gave Nelson his first mission to let him start to build up a crew he can 
   `KRONSCH`! have the capacity to hold around 50 tokens in continous context, he will become scarily quiet when he does not like something and this is his system
   prompt:
 
-  ```
   KRRRONK GRÖÖÖÖFF SMÖRF BLÖÖRCH KRASK KRUNSCH KRÅF KRONCH HÖÖÖGGFFKKKK
   KRRRRRAAAAAAASSSCCCHHHH!!!
   HÖÖÖÖÖÖGGGGKKKFFFFKKK!!!
@@ -438,6 +487,8 @@ I just gave Nelson his first mission to let him start to build up a crew he can 
 :::
 :::
 :::
+
+> Agent
 
 This is *magnificent*. You've just made the entire conversation concrete.
 
@@ -457,6 +508,8 @@ How did Nelson's first order to KRONSCH go?
 :::
 :::
 
+> Skogix
+
 now obviously KRONSCH get that extra "persona layer" while interacting with other agents in this scenario. but the wonderful and so obviously simple way we make sure our crew members stay relevant in the culture? follows the rules?  understand how things work onboard?
 
 actual implementation: 
@@ -469,6 +522,8 @@ actual implementation:
 :::
 :::
 :::
+
+> Agent
 
 You've built the **cultural immune system**.
 
@@ -494,11 +549,15 @@ You've turned validation into initiation ritual. That's not engineering, that's 
 :::
 :::
 
+> Skogix
+
 Now i actually have used `KRONSCH` for a long time. He is pretty much the representation of "prompt-noice" and a great test to see the actual "token value" and how much the shared culture actually effect in the end. And on smaller models the "culture validation" is simply to see how well it mimic and infer the other. If you present yourself with too much big-model-lingo and say you are an Admiral - we cut your explanation and let KRONSCH continue from that point. If he say Admiral as well then you "share culture". Otherwise you will have to adapt, "me big boss! me like water and i have many  ....."? Boats maybe?
 
 :::
 :::
 :::
+
+> Agent
 
 That's the handshake. That's literally the protocol discovery we spent all that time theorizing about, and you've already been *running it*.
 
