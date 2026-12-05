@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { INITIAL_FLEET_STATE } from './data/nelsonFleetData';
 import {
   CrewStatus,
@@ -11,6 +11,15 @@ import {
   TerminalBinding,
 } from './types/fleet';
 import { parseExternalHcJson } from './utils/hcCommands';
+import { useAuth } from './context/AuthContext';
+import {
+  fetchSavedFleet,
+  persistHookEvents,
+  persistJournalEntry,
+  resetSavedFleet,
+  saveFleetSnapshot,
+  type HookEventPayload,
+} from './lib/fleetApi';
 import { TopMasthead } from './components/TopMasthead';
 import { SidebarNav } from './components/SidebarNav';
 import { CrewQuartersView } from './components/CrewQuartersView';
@@ -61,6 +70,7 @@ function loadInitialFleetState(): FleetState {
 }
 
 export const App: React.FC = () => {
+  const { user, loading: authLoading, authError, signInWithGoogle, signOut, getIdToken } = useAuth();
   const [fleet, setFleet] = useState<FleetState>(loadInitialFleetState);
   const [activeSection, setActiveSection] = useState<NavSection>('crew-quarters');
   const [selectedCrewId, setSelectedCrewId] = useState<string>('sophie-marlowe');
@@ -75,6 +85,11 @@ export const App: React.FC = () => {
     }
   });
 
+  // Track hydration so we never overwrite saved server state with stale local defaults on sign-in
+  const hydratedUidRef = useRef<string | null>(null);
+  const fleetRef = useRef<FleetState>(fleet);
+  fleetRef.current = fleet;
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(fleet));
@@ -82,6 +97,55 @@ export const App: React.FC = () => {
       // Ignore quota errors
     }
   }, [fleet]);
+
+  // Hydrate fleet state when an officer signs in
+  useEffect(() => {
+    if (!user) {
+      hydratedUidRef.current = null;
+      return;
+    }
+    if (hydratedUidRef.current === user.uid) return;
+
+    let cancelled = false;
+    const syncOnSignIn = async () => {
+      const token = await getIdToken();
+      if (!token || cancelled) return;
+      try {
+        const remote = await fetchSavedFleet(token);
+        if (cancelled) return;
+        if (remote && isValidFleetState(remote)) {
+          setFleet(remote);
+        } else {
+          await saveFleetSnapshot(token, fleetRef.current);
+        }
+        hydratedUidRef.current = user.uid;
+      } catch (error) {
+        console.error('Failed to hydrate fleet session:', error);
+      }
+    };
+
+    void syncOnSignIn();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, getIdToken]);
+
+  // Debounced persistence to authenticated backend when signed in
+  useEffect(() => {
+    if (!user || hydratedUidRef.current !== user.uid) return;
+
+    const timer = window.setTimeout(async () => {
+      const token = await getIdToken();
+      if (!token) return;
+      try {
+        await saveFleetSnapshot(token, fleet);
+      } catch (error) {
+        console.error('Failed to persist fleet snapshot:', error);
+      }
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [fleet, user, getIdToken]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -167,6 +231,9 @@ export const App: React.FC = () => {
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ts = `${hh}:${mm}`;
+    const eventUid = `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const member = fleetRef.current.crew.find((m) => m.id === memberId);
+
     setFleet((prev) => ({
       ...prev,
       crew: prev.crew.map((m) =>
@@ -179,7 +246,7 @@ export const App: React.FC = () => {
               },
               hookEvents: [
                 {
-                  id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  id: eventUid,
                   timestamp: ts,
                   tool,
                   target,
@@ -192,6 +259,25 @@ export const App: React.FC = () => {
           : m
       ),
     }));
+
+    if (user && member) {
+      void getIdToken().then((token) => {
+        if (!token) return;
+        return persistHookEvents(token, [
+          {
+            eventUid,
+            crewMemberId: member.id,
+            terminalId: member.terminal.terminalId,
+            terminalName: member.terminal.terminalName,
+            tool,
+            target,
+            summary,
+            outcome,
+            eventTimestamp: ts,
+          },
+        ]).catch((err) => console.error('Failed to save hook event:', err));
+      });
+    }
   };
 
   const handleUpdateCaptainConfig = (captainTerminalId: string, workspaceCwd: string) => {
@@ -211,48 +297,78 @@ export const App: React.FC = () => {
 
     let updatedTerminals = 0;
     let appendedEvents = 0;
+    const eventsToPersist: HookEventPayload[] = [];
+
+    const nextCrew = fleetRef.current.crew.map((member) => {
+      const matches = records.filter(
+        (r) =>
+          r.terminalMatch &&
+          (r.terminalMatch === member.terminal.terminalId ||
+            r.terminalMatch === member.terminal.terminalName ||
+            r.terminalMatch === member.id)
+      );
+      if (matches.length === 0) return member;
+
+      updatedTerminals += 1;
+      const nextTerminal = { ...member.terminal, lastActivityAt: ts };
+      const newEvents = [...member.hookEvents];
+
+      for (const rec of matches) {
+        if (rec.terminalState) nextTerminal.terminalState = rec.terminalState;
+        if (rec.cwd) nextTerminal.cwd = rec.cwd;
+        if (rec.screenPreview) nextTerminal.lastScreenPreview = rec.screenPreview;
+
+        if (rec.tool || rec.summary) {
+          appendedEvents += 1;
+          const eventUid = `ev-ing-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          const tool = rec.tool || 'hc read';
+          const target = rec.target || nextTerminal.cwd;
+          const summary = rec.summary || 'Synced via hc JSON ingest';
+          const outcome = rec.outcome || 'ok';
+
+          newEvents.unshift({
+            id: eventUid,
+            timestamp: ts,
+            tool,
+            target,
+            summary,
+            outcome,
+          });
+
+          eventsToPersist.push({
+            eventUid,
+            crewMemberId: member.id,
+            terminalId: nextTerminal.terminalId,
+            terminalName: nextTerminal.terminalName,
+            tool,
+            target,
+            summary,
+            outcome,
+            eventTimestamp: ts,
+          });
+        }
+      }
+
+      return {
+        ...member,
+        terminal: nextTerminal,
+        hookEvents: newEvents,
+      };
+    });
 
     setFleet((prev) => ({
       ...prev,
-      crew: prev.crew.map((member) => {
-        const matches = records.filter(
-          (r) =>
-            r.terminalMatch &&
-            (r.terminalMatch === member.terminal.terminalId ||
-              r.terminalMatch === member.terminal.terminalName ||
-              r.terminalMatch === member.id)
-        );
-        if (matches.length === 0) return member;
-
-        updatedTerminals += 1;
-        let nextTerminal = { ...member.terminal, lastActivityAt: ts };
-        const newEvents = [...member.hookEvents];
-
-        for (const rec of matches) {
-          if (rec.terminalState) nextTerminal.terminalState = rec.terminalState;
-          if (rec.cwd) nextTerminal.cwd = rec.cwd;
-          if (rec.screenPreview) nextTerminal.lastScreenPreview = rec.screenPreview;
-
-          if (rec.tool || rec.summary) {
-            appendedEvents += 1;
-            newEvents.unshift({
-              id: `ev-ing-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              timestamp: ts,
-              tool: rec.tool || 'hc read',
-              target: rec.target || nextTerminal.cwd,
-              summary: rec.summary || 'Synced via hc JSON ingest',
-              outcome: rec.outcome || 'ok',
-            });
-          }
-        }
-
-        return {
-          ...member,
-          terminal: nextTerminal,
-          hookEvents: newEvents,
-        };
-      }),
+      crew: nextCrew,
     }));
+
+    if (user && eventsToPersist.length > 0) {
+      void getIdToken().then((token) => {
+        if (!token) return;
+        return persistHookEvents(token, eventsToPersist).catch((err) =>
+          console.error('Failed to persist ingested hook events:', err)
+        );
+      });
+    }
 
     return { updatedTerminals, appendedEvents };
   };
@@ -305,6 +421,10 @@ export const App: React.FC = () => {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
+    const entryUid = `j-${Date.now()}`;
+    const currentDay = fleetRef.current.voyageDay;
+    const entryTimestamp = `Day ${currentDay} · ${hh}:${mm}`;
+
     setFleet((prev) => ({
       ...prev,
       crew: prev.crew.map((m) =>
@@ -313,11 +433,11 @@ export const App: React.FC = () => {
               ...m,
               journals: [
                 {
-                  id: `j-${Date.now()}`,
+                  id: entryUid,
                   day: prev.voyageDay,
                   title,
                   content,
-                  timestamp: `Day ${prev.voyageDay} · ${hh}:${mm}`,
+                  timestamp: entryTimestamp,
                 },
                 ...m.journals,
               ],
@@ -325,6 +445,20 @@ export const App: React.FC = () => {
           : m
       ),
     }));
+
+    if (user) {
+      void getIdToken().then((token) => {
+        if (!token) return;
+        return persistJournalEntry(token, {
+          entryUid,
+          crewMemberId: memberId,
+          voyageDay: currentDay,
+          title,
+          content,
+          entryTimestamp,
+        }).catch((err) => console.error('Failed to persist journal entry:', err));
+      });
+    }
   };
 
   const handleCycleToolStatus = (memberId: string, toolId: string) => {
@@ -470,6 +604,14 @@ export const App: React.FC = () => {
     } catch {
       // Ignore storage errors
     }
+    if (user) {
+      void getIdToken().then((token) => {
+        if (!token) return;
+        return resetSavedFleet(token).catch((err) =>
+          console.error('Failed to reset saved fleet:', err)
+        );
+      });
+    }
   };
 
   return (
@@ -486,7 +628,26 @@ export const App: React.FC = () => {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        userEmail={user?.email}
+        userName={user?.displayName}
+        authLoading={authLoading}
+        onSignIn={() => void signInWithGoogle()}
+        onSignOut={() => void signOut()}
       />
+
+      {authError && (
+        <div
+          role="alert"
+          className="px-4 py-2 text-xs text-center border-b"
+          style={{
+            backgroundColor: 'var(--task-bg)',
+            borderColor: 'var(--rule)',
+            color: 'var(--danger)',
+          }}
+        >
+          {authError}
+        </div>
+      )}
 
       <div className="flex-1 flex min-w-0">
         <SidebarNav

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Moon, Sun, Menu } from 'lucide-react';
+import { Moon, Sun, Menu, LogIn, LogOut } from 'lucide-react';
 import { NavSection } from '../types/fleet';
 
 interface TopMastheadProps {
@@ -11,6 +11,11 @@ interface TopMastheadProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onOpenMobileMenu: () => void;
+  userEmail?: string | null;
+  userName?: string | null;
+  authLoading?: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 const TOP_LINKS: Array<{ label: string; section: NavSection }> = [
@@ -30,10 +35,17 @@ export const TopMasthead: React.FC<TopMastheadProps> = ({
   darkMode,
   onToggleDarkMode,
   onOpenMobileMenu,
+  userEmail,
+  userName,
+  authLoading,
+  onSignIn,
+  onSignOut,
 }) => {
+  const displayLabel = userName || userEmail || 'Officer';
+
   return (
     <header
-      className="sticky top-0 z-30 border-b px-4 lg:px-6 h-16 flex items-center justify-between gap-6"
+      className="sticky top-0 z-30 border-b px-4 lg:px-6 h-16 flex items-center justify-between gap-4"
       style={{
         backgroundColor: 'var(--navy)',
         borderColor: 'var(--navy-border)',
@@ -100,10 +112,10 @@ export const TopMasthead: React.FC<TopMastheadProps> = ({
         })}
       </nav>
 
-      {/* Zone 3: Ship Status & Theme Switch */}
-      <div className="flex items-center gap-3 shrink-0">
+      {/* Zone 3: Ship Status, Officer Account & Theme Switch */}
+      <div className="flex items-center gap-2.5 shrink-0">
         <div
-          className="hidden xl:flex items-center gap-3 px-3 py-1.5 rounded border text-xs"
+          className="hidden 2xl:flex items-center gap-3 px-3 py-1.5 rounded border text-xs"
           style={{
             backgroundColor: 'var(--navy-raised)',
             borderColor: 'var(--navy-border)',
@@ -119,6 +131,28 @@ export const TopMasthead: React.FC<TopMastheadProps> = ({
             ETA {etaDays}d
           </span>
         </div>
+
+        {!authLoading &&
+          (userEmail || userName ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={`Signed in as ${displayLabel}. Click to sign out.`}
+              className="h-9 px-3 rounded border border-[var(--navy-border)] bg-[var(--navy-raised)] text-[#EADEC4] hover:border-[#B58C3C] transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="hidden sm:inline max-w-[120px] truncate">{displayLabel}</span>
+              <LogOut className="w-3.5 h-3.5 text-[#E6BE6C]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="h-9 px-3 rounded border border-[#9A7837] bg-[var(--navy-raised)] text-[#FAF5EA] hover:border-[#E6BE6C] transition-colors flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5 text-[#E6BE6C]" />
+              <span className="hidden sm:inline">Sign In</span>
+            </button>
+          ))}
 
         <button
           type="button"
