@@ -30,6 +30,7 @@ import {
   buildHcGetCommand,
   buildHcInterruptCommand,
   buildHcReadCommand,
+  buildClaudeLink,
   buildHcRunCommand,
   buildHcSendCommand,
   getTerminalStateStyle,
@@ -39,6 +40,8 @@ import { crewTemplateFor } from '../data/crewFiles';
 interface OfficerInspectorProps {
   member: CrewMember;
   captainTerminalId: string;
+  /** The live captain's folder; absent when no captain runs on this machine. */
+  captainCwd?: string;
   activeTab: InspectorTab;
   onTabChange: (tab: InspectorTab) => void;
   onUpdateStatus: (memberId: string, status: CrewStatus) => void;
@@ -75,6 +78,7 @@ const TABS: Array<{ id: InspectorTab; label: string }> = [
 export const OfficerInspector: React.FC<OfficerInspectorProps> = ({
   member,
   captainTerminalId,
+  captainCwd,
   activeTab,
   onTabChange,
   onUpdateStatus,
@@ -193,6 +197,11 @@ export const OfficerInspector: React.FC<OfficerInspectorProps> = ({
   };
 
   const hcRunCmd = buildHcRunCommand(member, captainTerminalId, sendDraft, useTemplateLaunch);
+  // A name can only be live once, so a crew member who is up gets no launch link.
+  const launchLink =
+    captainCwd && member.terminal.terminalState === 'offline'
+      ? buildClaudeLink(hcRunCmd, captainCwd)
+      : undefined;
   const hcSendCmd = buildHcSendCommand(member, sendDraft, sendWait);
   const hcReadCmd = buildHcReadCommand(member, 100);
   const hcGetCmd = buildHcGetCommand(member);
@@ -851,6 +860,15 @@ export const OfficerInspector: React.FC<OfficerInspectorProps> = ({
                 >
                   {hcRunCmd}
                 </pre>
+                {launchLink && (
+                  <a
+                    href={launchLink}
+                    className="block py-1.5 px-2 rounded border text-center text-xs font-medium"
+                    style={{ borderColor: 'var(--brass)', color: 'var(--brass-ink)' }}
+                  >
+                    Launch from Claude Code
+                  </a>
+                )}
               </div>
 
               {/* hc send */}

@@ -46,12 +46,25 @@ const RENAMED: Record<string, string> = {
   'carys-beynon/weapons-engineer': 'weapons-engineering-officer',
 };
 
-export function renameTemplates(fleet: FleetState): FleetState {
+/** The demo folder the first fleets were saved with. It never existed, nor did its subfolders. */
+const isDemoFolder = (cwd: string) => /^\/workspace\/nelson-fleet(\/|$)/.test(cwd);
+const FOLDER = '~/dev/fleet';
+
+/** A saved fleet with the template names and folders that work today. */
+export function updateSavedFleet(fleet: FleetState): FleetState {
   return {
     ...fleet,
+    workspaceCwd: isDemoFolder(fleet.workspaceCwd) ? FOLDER : fleet.workspaceCwd,
     crew: fleet.crew.map((member) => {
-      const templateName = RENAMED[`${member.id}/${member.terminal.templateName}`];
-      return templateName ? { ...member, terminal: { ...member.terminal, templateName } } : member;
+      const { templateName, cwd } = member.terminal;
+      return {
+        ...member,
+        terminal: {
+          ...member.terminal,
+          templateName: RENAMED[`${member.id}/${templateName}`] ?? templateName,
+          cwd: isDemoFolder(cwd) ? FOLDER : cwd,
+        },
+      };
     }),
   };
 }

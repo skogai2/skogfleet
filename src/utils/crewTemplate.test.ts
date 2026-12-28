@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { INITIAL_FLEET_STATE } from '../data/nelsonFleetData.ts';
-import { renameTemplates } from './crewTemplate.ts';
+import { buildClaudeLink, buildHcRunCommand } from './hcCommands.ts';
+import { updateSavedFleet } from './crewTemplate.ts';
 
 const script = path.resolve('scripts/crew-templates.ts');
 const run = (...args: string[]) =>
@@ -43,17 +44,27 @@ test('install writes them all, check notices drift, hand-written ones are kept',
   }
 });
 
-test('a fleet saved with an old template name gets the new one', () => {
+test('a saved fleet gets the new template names and folder, and keeps its own', () => {
   const vaas = INITIAL_FLEET_STATE.crew.find((m) => m.id === 'petra-vaas')!;
   const old = {
     ...INITIAL_FLEET_STATE,
     crew: [
-      { ...vaas, terminal: { ...vaas.terminal, templateName: 'reviewer' } },
-      { ...vaas, id: 'sapper', terminal: { ...vaas.terminal, templateName: 'reviewer' } },
+      { ...vaas, terminal: { ...vaas.terminal, templateName: 'reviewer', cwd: '/workspace/nelson-fleet/src' } },
+      { ...vaas, id: 'sapper', terminal: { ...vaas.terminal, templateName: 'reviewer', cwd: '/repo' } },
     ],
   };
   assert.deepEqual(
-    renameTemplates(old).crew.map((m) => m.terminal.templateName),
-    ['red-cell-navigator', 'reviewer']
+    updateSavedFleet(old).crew.map((m) => [m.terminal.templateName, m.terminal.cwd]),
+    [['red-cell-navigator', '~/dev/fleet'], ['reviewer', '/repo']]
   );
+});
+
+test('the launch link carries the whole command, whatever the task says', () => {
+  const recce = INITIAL_FLEET_STATE.crew.find((m) => m.id === 'recce-marine')!;
+  const command = buildHcRunCommand(recce, 'cap', 'Is 100% & "#5" done?\nIt\'s urgent');
+  assert.match(command, /^hc run --bg --name rm-recce --parent cap --cwd ~\/dev\/fleet recce-marine '/);
+  const link = new URL(buildClaudeLink(command, '/home/me/my repo')!);
+  assert.equal(link.searchParams.get('cwd'), '/home/me/my repo');
+  assert.ok(link.searchParams.get('q')!.endsWith(command));
+  assert.equal(buildClaudeLink('x'.repeat(5000), '/'), undefined);
 });

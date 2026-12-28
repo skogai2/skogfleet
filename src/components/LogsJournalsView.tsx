@@ -17,7 +17,7 @@ const SAMPLE_HC_INGEST = JSON.stringify(
       id: 't10',
       name: 'no-marlowe',
       status: 'working',
-      foreground: { cwd: '/workspace/nelson-fleet/charts' },
+      foreground: { cwd: '~/dev/fleet' },
       tool: 'Edit',
       target: 'charts/north-reach-corridor.json',
       summary: 'Re-plotted fog contingency bearing +4 cables west of shoal',

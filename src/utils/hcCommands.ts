@@ -5,6 +5,22 @@ function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
+/** Left bare when it is safe, so the shell still expands `~`. */
+function shellPath(value: string): string {
+  return /^[\w~./-]+$/.test(value) ? value : shellQuote(value);
+}
+
+/**
+ * A `claude-cli://` link: Claude Code opens in a terminal with this command in the prompt box,
+ * and runs it once the person presses enter. The crew member itself starts in hc, not there.
+ * Undefined when the prompt is longer than a link may carry.
+ */
+export function buildClaudeLink(command: string, cwd: string): string | undefined {
+  const prompt = `Run this command as it stands, once. Then check with hc read that the task arrived, and tell me if it is waiting at a dialog.\n\n${command}`;
+  if (prompt.length > 5000) return undefined;
+  return `claude-cli://open?cwd=${encodeURIComponent(cwd)}&q=${encodeURIComponent(prompt)}`;
+}
+
 export function buildHcRunCommand(
   member: CrewMember,
   captainTerminalId: string,
@@ -17,7 +33,7 @@ export function buildHcRunCommand(
   const fullTask = `${taskText}. ${reportSuffix}`;
   const runner = useTemplate ? templateName : agentRuntime;
 
-  return `hc run --bg --name ${terminalName} --cwd ${cwd} ${runner} ${shellQuote(fullTask)}`;
+  return `hc run --bg --name ${terminalName} --parent ${captainTerminalId} --cwd ${shellPath(cwd)} ${runner} ${shellQuote(fullTask)}`;
 }
 
 export function buildHcSendCommand(
