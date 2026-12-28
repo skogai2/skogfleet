@@ -17,6 +17,8 @@ hc run --bg --name rm-recce --cwd <folder> recce-marine "<task, and who to repor
 ```
 
 - keep the terminal name from the template's description: the dashboard finds a crew member by it.
+- in the dashboard, a crew member's terminal tab has "Launch from Claude Code" while a captain is live on this machine and they are not up. it is a `claude-cli://` link: press enter in the terminal it opens to start them.
+- if that link opens a browser or nothing on linux: outside gnome and kde, `xdg-open` cannot read the quoted program path in claude's `claude-code-url-handler.desktop`. use the copy button instead, or remove the quotes.
 - the runtime (claude, codex, pi) is the seat's `agentRuntime` in `src/data/nelsonFleetData.ts`.
 - a folder the runtime has not been told to trust stops the launch at a dialog, and the task is not sent. codex does the same for new hooks, but hc still says the task was sent, so read its screen.
 - kronsch has no crew file yet, so no template.
