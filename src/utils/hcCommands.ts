@@ -21,6 +21,7 @@ export function buildClaudeLink(command: string, cwd: string): string | undefine
   return `claude-cli://open?cwd=${encodeURIComponent(cwd)}&q=${encodeURIComponent(prompt)}`;
 }
 
+/** Starts a crew member with a task: wakes their standing pane if there is one, or makes a terminal. */
 export function buildHcRunCommand(
   member: CrewMember,
   captainTerminalId: string,
@@ -31,6 +32,8 @@ export function buildHcRunCommand(
   const taskText = (taskOverride || member.currentTask).trim();
   const reportSuffix = `Report findings with hc send ${captainTerminalId} when done or stuck. Stay in scope; do not spawn subagents.`;
   const fullTask = `${taskText}. ${reportSuffix}`;
+  // The pane holds the name, so `hc run` with it would be refused.
+  if (member.terminal.asleep) return `hc send ${terminalName} ${shellQuote(fullTask)}`;
   const runner = useTemplate ? templateName : agentRuntime;
 
   return `hc run --bg --name ${terminalName} --parent ${captainTerminalId} --cwd ${shellPath(cwd)} ${runner} ${shellQuote(fullTask)}`;

@@ -13,11 +13,12 @@ export interface LiveTerminal {
   parentTerminalId: string;
   cwd: string;
   state: TerminalState;
+  asleep: boolean;
   events: ToolHookEvent[];
   journals: LiveJournal[];
 }
 
-/** What the bridge sends: the captain's terminal and every terminal below it. */
+/** What the bridge sends: the captain's terminal, every terminal below it and the seats' own. */
 export interface LiveFleet {
   captainName: string;
   captain: LiveTerminal | null;

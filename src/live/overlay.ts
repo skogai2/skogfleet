@@ -24,6 +24,7 @@ export function overlayLive(fleet: FleetState, live: LiveFleet | null): FleetSta
           parentTerminalId: terminal.parentTerminalId,
           cwd: terminal.cwd,
           terminalState: terminal.state,
+          asleep: terminal.asleep,
           lastActivityAt: terminal.events[0]?.timestamp ?? member.terminal.lastActivityAt,
           lastScreenPreview: terminal.journals[0]?.content ?? '',
         },
