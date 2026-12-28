@@ -11,6 +11,7 @@ import {
   TerminalBinding,
 } from './types/fleet';
 import { parseExternalHcJson } from './utils/hcCommands';
+import { renameTemplates } from './utils/crewTemplate';
 import { useAuth } from './context/AuthContext';
 import { overlayLive } from './live/overlay';
 import { useLiveFleet } from './live/useLiveFleet';
@@ -62,7 +63,7 @@ function loadInitialFleetState(): FleetState {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (isValidFleetState(parsed)) {
-        return parsed;
+        return renameTemplates(parsed);
       }
     }
   } catch {
@@ -116,7 +117,7 @@ export const App: React.FC = () => {
         const remote = await fetchSavedFleet(token);
         if (cancelled) return;
         if (remote && isValidFleetState(remote)) {
-          setFleet(remote);
+          setFleet(renameTemplates(remote));
         } else {
           await saveFleetSnapshot(token, fleetRef.current);
         }
