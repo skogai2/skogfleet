@@ -59,6 +59,19 @@ test('a saved fleet gets the new template names and folder, and keeps its own', 
   );
 });
 
+test('a saved fleet stops reporting to the demo captain, and keeps a captain of its own', () => {
+  const [vane, holt] = INITIAL_FLEET_STATE.crew;
+  const old = {
+    ...INITIAL_FLEET_STATE,
+    captainTerminalId: 't0',
+    crew: [{ ...vane, terminal: { ...vane.terminal, parentTerminalId: 't0' } }, holt],
+  };
+  const updated = updateSavedFleet(old);
+  assert.equal(updated.captainTerminalId, 'skogai-orchestrator');
+  assert.deepEqual(updated.crew.map((m) => m.terminal.parentTerminalId), ['skogai-orchestrator', 't1']);
+  assert.equal(updateSavedFleet({ ...old, captainTerminalId: 'mine' }).captainTerminalId, 'mine');
+});
+
 test('the launch link carries the whole command, whatever the task says', () => {
   const recce = INITIAL_FLEET_STATE.crew.find((m) => m.id === 'recce-marine')!;
   const command = buildHcRunCommand(recce, 'cap', 'Is 100% & "#5" done?\nIt\'s urgent');

@@ -3,7 +3,7 @@ import { FleetState } from '../types/fleet';
 export const INITIAL_FLEET_STATE: FleetState = {
   missionName: 'Chart the North Reach',
   shipStatus: 'Operational',
-  captainTerminalId: 't0',
+  captainTerminalId: 'skogai-orchestrator',
   workspaceCwd: '/home/skogix/dev/fleet',
   voyageDay: 214,
   etaDays: 6,
@@ -34,10 +34,10 @@ export const INITIAL_FLEET_STATE: FleetState = {
         templateName: 'admiral',
         agentRuntime: 'claude',
         cwd: '/home/skogix/dev/fleet',
-        parentTerminalId: 't0',
+        parentTerminalId: 'skogai-orchestrator',
         terminalState: 'idle',
         firstMessageSent: { sent: true },
-        lastScreenPreview: 'Ledger of Humility signed for Day 214. Awaiting Petra Vaas red-cell readback.',
+        lastScreenPreview: 'Ledger of Humility signed for Day 214. Petra Vaas readback received; abort criteria set.',
         lastActivityAt: '06:32',
       },
       hookEvents: [
@@ -60,10 +60,18 @@ export const INITIAL_FLEET_STATE: FleetState = {
       ],
       pinnedNotes: [
         { id: 'v-n1', text: 'Review 2nd-order supply impact if Northern Channel closes', done: true },
-        { id: 'v-n2', text: 'Define explicit abort criteria with Petra Vaas before Day 216', done: false },
+        { id: 'v-n2', text: 'Define explicit abort criteria with Petra Vaas before Day 216', done: true },
         { id: 'v-n3', text: 'Sign fleet standing orders for Blacklight Reef transit', done: true },
       ],
       journals: [
+        {
+          id: 'v-j3',
+          day: 214,
+          title: 'Abort criteria for North Reach',
+          content:
+            'We turn back if fuel aboard falls below the days needed to reach the Reach and return, plus two in reserve. At the anchorage: hold if that rule is not met. At Blacklight Reef: hold without soundings, a tide offset and the 4-cable berth. In the Northern Channel: abort if visibility drops under 400 yards or the barometer falls. At the landing: hold until the pontoon is load-tested; the timber pier is no fallback. The captain on scene sounds the recall without asking leave.',
+          timestamp: 'Day 214 · 18:40',
+        },
         {
           id: 'v-j1',
           day: 214,
@@ -548,7 +556,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
         parentTerminalId: 't1',
         terminalState: 'idle',
         firstMessageSent: { sent: true },
-        lastScreenPreview: 'Read-only audit complete. 7 unverified assertions flagged for 18:00 council.',
+        lastScreenPreview: 'Read-only audit complete. 7 unverified assertions read back at 18:00 council and struck.',
         lastActivityAt: '11:02',
       },
       hookEvents: [
@@ -571,9 +579,17 @@ export const INITIAL_FLEET_STATE: FleetState = {
       ],
       pinnedNotes: [
         { id: 'pv-n1', text: 'Flag 4 unverified 1898 Admiralty soundings in Sector C', done: true },
-        { id: 'pv-n2', text: 'Read back unsupported assertions at evening command council', done: false },
+        { id: 'pv-n2', text: 'Read back unsupported assertions at evening command council', done: true },
       ],
       journals: [
+        {
+          id: 'pv-j2',
+          day: 214,
+          title: 'Seven claims struck at council',
+          content:
+            'Read all seven claims back at the 18:00 council. Nobody could produce a sounding for any of them, so all seven are struck. The eastern channel stays closed to the squadron. The route by Blacklight Reef and the Northern Channel relies on none of them.',
+          timestamp: 'Day 214 · 18:20',
+        },
         {
           id: 'pv-j1',
           day: 214,
@@ -811,6 +827,14 @@ export const INITIAL_FLEET_STATE: FleetState = {
       ],
       journals: [
         {
+          id: 'sm-j3',
+          day: 214,
+          title: 'Reef soundings and tide offset in hand',
+          content:
+            'Sounded the outer edge of Blacklight Reef at low water: six fathoms on the shelf, and no shoal inside the 4-cable berth. Slack water at North Reach runs forty minutes behind the harbour tables. Sapper has the corrected landing window. Both go on the chart in pencil.',
+          timestamp: 'Day 214 · 17:20',
+        },
+        {
           id: 'sm-j1',
           day: 214,
           title: 'Northern Channel approach',
@@ -860,7 +884,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
         { id: 'sm-r1', label: 'Tools Online', passed: true },
         { id: 'sm-r2', label: 'Current Task Assigned', passed: true },
         { id: 'sm-r3', label: 'Reports Up to Date', passed: true },
-        { id: 'sm-r4', label: 'Awaiting: Tide Update (Minor)', passed: false, note: 'Minor slack-water revision pending' },
+        { id: 'sm-r4', label: 'Tide Offset Applied', passed: true },
       ],
     },
     {
@@ -1061,6 +1085,14 @@ export const INITIAL_FLEET_STATE: FleetState = {
         { id: 'yh-n2', text: 'Allocate storm rations for Constancy & Exigent crews', done: true },
       ],
       journals: [
+        {
+          id: 'yh-j2',
+          day: 214,
+          title: 'Six days of coal taken on at the anchorage',
+          content:
+            'Twelve days of coal and oil did not cover six out, six back and two in reserve. Took on six more days from the collier at Victory Anchorage, which makes eighteen. That also covers the longer route around the Northern Channel: eight out, eight back and two in reserve.',
+          timestamp: 'Day 214 · 16:30',
+        },
         {
           id: 'yh-j1',
           day: 214,
@@ -1442,7 +1474,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
         templateName: 'kronsch-watchdog',
         agentRuntime: 'pi',
         cwd: '/home/skogix/dev/fleet',
-        parentTerminalId: 't0',
+        parentTerminalId: 'skogai-orchestrator',
         terminalState: 'working',
         firstMessageSent: { sent: true },
         lastScreenPreview: '[PATHS ✓] [FILES ✓] [SHAKESPEARE ✓] [PLAINTEXT ✓] -> KRONSCHes along.',
@@ -1511,7 +1543,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       sector: 'Sector B · Blacklight Reef',
       assigneeId: 'sophie-marlowe',
       priority: 'Critical',
-      completed: false,
+      completed: true,
       dueDay: 215,
     },
     {
@@ -1585,7 +1617,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       custodianId: 'sophie-marlowe',
       integrity: 94,
       status: 'Nominal',
-      lastFaultNote: 'Waiting on final slack-water harmonic offset for North Reach.',
+      lastFaultNote: 'Slack-water offset for North Reach applied: 40 minutes behind the harbour tables.',
       lastCheckedDay: 214,
     },
     {
@@ -1594,7 +1626,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       custodianId: 'yusuf-haidari',
       integrity: 99,
       status: 'Nominal',
-      lastFaultNote: 'Day 214 known-good inventory verified across HMS Victory, Argyll, and Perseverance.',
+      lastFaultNote: 'Day 214 inventory verified across HMS Victory, Argyll, and Perseverance: 18 days of coal and oil after coaling.',
       lastCheckedDay: 214,
     },
     {
@@ -1639,7 +1671,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       hazard: 'Jagged basalt shelf; 1.4kt cross-set',
       officerId: 'sophie-marlowe',
       layer: 'hazard',
-      pencilNote: 'Give 4-cable berth west; recheck shoals at low water.',
+      pencilNote: 'Give 4-cable berth west; outer edge sounded at low water, Day 214.',
     },
     {
       id: 'wp-3',
