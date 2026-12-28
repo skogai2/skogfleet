@@ -1,2 +1,4 @@
 /node_modules
 /.skogai/logs/log.jsonl
+/dist
+/.env
