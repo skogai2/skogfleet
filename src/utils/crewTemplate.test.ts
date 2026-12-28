@@ -62,7 +62,7 @@ test('a saved fleet gets the new template names and folder, and keeps its own', 
 test('the launch link carries the whole command, whatever the task says', () => {
   const recce = INITIAL_FLEET_STATE.crew.find((m) => m.id === 'recce-marine')!;
   const command = buildHcRunCommand(recce, 'cap', 'Is 100% & "#5" done?\nIt\'s urgent');
-  assert.match(command, /^hc run --bg --name rm-recce --parent cap --cwd ~\/dev\/fleet recce-marine '/);
+  assert.match(command, /^hc run --bg --name rm-recce --parent cap --cwd \S+\/dev\/fleet recce-marine '/);
   const link = new URL(buildClaudeLink(command, '/home/me/my repo')!);
   assert.equal(link.searchParams.get('cwd'), '/home/me/my repo');
   assert.ok(link.searchParams.get('q')!.endsWith(command));

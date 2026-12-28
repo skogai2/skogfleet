@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "prelint": "[ -d node_modules/.bin ] || bun install || npm install",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/live/live.test.ts src/utils/crewTemplate.test.ts",
+    "test": "node --import tsx --test src/live/live.test.ts src/middleware/access.test.ts src/utils/crewTemplate.test.ts",
     "crew:install": "tsx scripts/crew-templates.ts",
     "crew:check": "tsx scripts/crew-templates.ts --check"
   },
@@ -30,6 +30,7 @@
     "express": "^5.3.0",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
+    "jose": "^6.3.1",
     "lucide-react": "^1.73.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",

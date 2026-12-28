@@ -11,6 +11,8 @@ import type { LiveFleet, LiveTerminal } from './types.ts';
 
 const run = promisify(execFile);
 const INTERVAL_MS = 2000;
+// Cloudflare drops a stream that is silent for 100 seconds.
+const KEEPALIVE_MS = 30_000;
 const TAIL_BYTES = 4 * 1024 * 1024;
 
 export const isLoopback = (host: string): boolean =>
@@ -89,7 +91,10 @@ export async function readFleet(captainName: string): Promise<LiveFleet> {
   }
 }
 
-/** Server-sent events: the live fleet now, then again each time it changes. Read-only. */
+/**
+ * Server-sent events: the live fleet now, then again each time it changes. Read-only.
+ * It checks nobody: mount it behind `guardHost`.
+ */
 export function liveFleetStream(captainName: string) {
   const clients = new Set<Response>();
   let last = '';
@@ -105,15 +110,14 @@ export function liveFleetStream(captainName: string) {
   };
 
   return (req: Request, res: Response) => {
-    // Another site can point its own name at 127.0.0.1; its Host header gives it away.
-    if (!isLoopback(req.hostname.replace(/^\[|\]$/g, ''))) {
-      res.status(403).json({ error: 'The live fleet is only served to this machine.' });
-      return;
-    }
     res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
     res.flushHeaders();
     clients.add(res);
-    req.on('close', () => clients.delete(res));
+    const keepalive = setInterval(() => res.write(': keepalive\n\n'), KEEPALIVE_MS);
+    req.on('close', () => {
+      clearInterval(keepalive);
+      clients.delete(res);
+    });
     if (timer) {
       if (last) res.write(`data: ${last}\n\n`);
     } else {

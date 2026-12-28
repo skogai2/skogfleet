@@ -23,6 +23,14 @@ hc run --bg --name rm-recce --cwd <folder> recce-marine "<task, and who to repor
 - a folder the runtime has not been told to trust stops the launch at a dialog, and the task is not sent. codex does the same for new hooks, but hc still says the task was sent, so read its screen.
 - kronsch has no crew file yet, so no template.
 
+## serving it on a public name
+
+`npm run build`, then `NODE_ENV=production npm start` with `HOST` left on loopback and a cloudflare tunnel in front. the server refuses every hostname except this machine's own and `FLEET_PUBLIC_HOST`.
+
+- `FLEET_PUBLIC_HOST` needs `FLEET_ACCESS_TEAM`, `FLEET_ACCESS_AUD` and `FLEET_ACCESS_ALLOW` (emails, comma-separated), or the server does not start. see `src/middleware/access.ts`.
+- the page then shows the live fleet, prompts and replies included, to those people.
+- skogix's copy is `skogfleet.service`, documented in `skogai/podman` under `skogfleet/`.
+
 ## the old workflow to be replaced and/or updated
 
 1. **sailing orders**: outcome, metric, deadline, constraints, out-of-scope, stop criteria.

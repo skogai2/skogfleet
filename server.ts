@@ -2,6 +2,7 @@ import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { accessConfig, guardHost } from './src/middleware/access.ts';
 import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
 import {
   getFleetStateByUserId,
@@ -45,6 +46,8 @@ function isValidFleetPayload(body: unknown): body is FleetState {
 
 async function startServer() {
   const app = express();
+  // A HOST beyond loopback is a choice to serve the network; it never gets the live fleet.
+  if (isLoopback(HOST)) app.use(guardHost(accessConfig(process.env)));
   app.use(express.json({ limit: '2mb' }));
 
   if (isLoopback(HOST)) {
