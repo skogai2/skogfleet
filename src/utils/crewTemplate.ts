@@ -50,19 +50,26 @@ const RENAMED: Record<string, string> = {
 const isDemoFolder = (cwd: string) => /^\/workspace\/nelson-fleet(\/|$)/.test(cwd);
 const FOLDER = '~/dev/fleet';
 
-/** A saved fleet with the template names and folders that work today. */
+/** The captain the first fleets were saved with. No terminal answers to it. */
+const DEMO_CAPTAIN = 't0';
+const CAPTAIN = 'skogai-orchestrator';
+const liveCaptain = (terminal: string) => (terminal === DEMO_CAPTAIN ? CAPTAIN : terminal);
+
+/** A saved fleet with the captain, template names and folders that work today. */
 export function updateSavedFleet(fleet: FleetState): FleetState {
   return {
     ...fleet,
+    captainTerminalId: liveCaptain(fleet.captainTerminalId),
     workspaceCwd: isDemoFolder(fleet.workspaceCwd) ? FOLDER : fleet.workspaceCwd,
     crew: fleet.crew.map((member) => {
-      const { templateName, cwd } = member.terminal;
+      const { templateName, cwd, parentTerminalId } = member.terminal;
       return {
         ...member,
         terminal: {
           ...member.terminal,
           templateName: RENAMED[`${member.id}/${templateName}`] ?? templateName,
           cwd: isDemoFolder(cwd) ? FOLDER : cwd,
+          parentTerminalId: liveCaptain(parentTerminalId),
         },
       };
     }),
