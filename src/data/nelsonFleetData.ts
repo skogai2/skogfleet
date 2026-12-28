@@ -1,4 +1,4 @@
-import { FleetState } from '../types/fleet';
+import type { FleetState } from '../types/fleet';
 
 export const INITIAL_FLEET_STATE: FleetState = {
   missionName: 'Chart the North Reach',

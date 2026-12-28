@@ -82,6 +82,8 @@ export interface TerminalBinding {
   cwd: string;
   parentTerminalId: string;
   terminalState: TerminalState;
+  /** Live only: its pane is waiting for a first message, which wakes it. */
+  asleep?: boolean;
   firstMessageSent: {
     sent: boolean;
     reason?: string;

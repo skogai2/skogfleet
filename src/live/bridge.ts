@@ -5,11 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { Request, Response } from 'express';
+import { INITIAL_FLEET_STATE } from '../data/nelsonFleetData.ts';
 import { foldRows, parseRows, type EventRow } from './rows.ts';
-import { findSquadron, terminalState, type HcTerminal } from './terminals.ts';
+import { findSquadron, isAsleep, terminalState, type HcTerminal } from './terminals.ts';
 import type { LiveFleet, LiveTerminal } from './types.ts';
 
 const run = promisify(execFile);
+const SEATS = INITIAL_FLEET_STATE.crew.map((member) => member.terminal.terminalName);
 const INTERVAL_MS = 2000;
 // Cloudflare drops a stream that is silent for 100 seconds.
 const KEEPALIVE_MS = 30_000;
@@ -72,6 +74,7 @@ async function describe(terminal: HcTerminal, log: string): Promise<LiveTerminal
     parentTerminalId: terminal.parent ?? '',
     cwd,
     state: terminalState(terminal),
+    asleep: isAsleep(terminal),
     ...foldRows(rows, terminal.address, root),
   };
 }
@@ -79,7 +82,7 @@ async function describe(terminal: HcTerminal, log: string): Promise<LiveTerminal
 export async function readFleet(captainName: string): Promise<LiveFleet> {
   try {
     const { stdout } = await run('hc', ['ls', '--json'], { timeout: 5000, maxBuffer: 16 << 20 });
-    const { captain, crew } = findSquadron(JSON.parse(stdout).terminals, captainName);
+    const { captain, crew } = findSquadron(JSON.parse(stdout).terminals, captainName, SEATS);
     const log = await logPath();
     return {
       captainName,

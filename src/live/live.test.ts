@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import { INITIAL_FLEET_STATE } from '../data/nelsonFleetData.ts';
-import { buildHcSendCommand, parseExternalHcJson } from '../utils/hcCommands.ts';
+import { buildHcRunCommand, buildHcSendCommand, parseExternalHcJson } from '../utils/hcCommands.ts';
 import { overlayLive } from './overlay.ts';
 import { foldRows, parseRows } from './rows.ts';
-import { findSquadron, terminalState } from './terminals.ts';
+import { findSquadron, isAsleep, terminalState } from './terminals.ts';
 import type { LiveFleet } from './types.ts';
 
 const row = (event: string, input: object, terminal = 't2') =>
@@ -52,6 +52,10 @@ test('the squadron is everything below the captain, found by name', () => {
     { address: 't4', name: 'stranger' },
   ];
   assert.deepEqual(findSquadron(terminals, 'cap').crew.map((t) => t.name), ['xo', 'deep']);
+  assert.deepEqual(
+    findSquadron(terminals, 'cap', ['stranger', 'xo']).crew.map((t) => t.name).sort(),
+    ['deep', 'stranger', 'xo']
+  );
   assert.deepEqual(findSquadron(terminals, 'gone'), { captain: null, crew: [] });
 });
 
@@ -61,6 +65,16 @@ test('a live terminal without an agent is offline', () => {
   assert.equal(terminalState({ address: 't1', state: 'finished', status: 'done' }), 'offline');
 });
 
+test('a sleeping pane is told apart from a bare shell and is woken by a message', () => {
+  assert.ok(isAsleep({ address: 't1', state: 'live', agent: 'asleep' }));
+  assert.ok(!isAsleep({ address: 't1', state: 'live', agent: 'zsh' }));
+  assert.ok(!isAsleep({ address: 't1', state: 'live', agent: 'claude-code', status: 'idle' }));
+  const member = INITIAL_FLEET_STATE.crew[0];
+  const asleep = { ...member, terminal: { ...member.terminal, asleep: true } };
+  assert.match(buildHcRunCommand(asleep, 'cap', 'go'), /^hc send admiral-vane 'go\. Report .* hc send cap /);
+  assert.match(buildHcRunCommand(member, 'cap', 'go'), /^hc run /);
+});
+
 test('live data shows on top of the fleet and leaves the saved one alone', () => {
   const before = JSON.stringify(INITIAL_FLEET_STATE);
   const live: LiveFleet = {
@@ -68,7 +82,7 @@ test('live data shows on top of the fleet and leaves the saved one alone', () =>
     captain: null,
     crew: [{
       terminalId: 't77', terminalName: 'rm-recce', parentTerminalId: 't1', cwd: '/repo',
-      state: 'working', events: [],
+      state: 'working', asleep: false, events: [],
       journals: [{ id: 'j', title: 'T', content: 'C', timestamp: '18:00' }],
     }],
   };
