@@ -542,7 +542,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       terminal: {
         terminalId: 't7',
         terminalName: 'redcell-vaas',
-        templateName: 'reviewer',
+        templateName: 'red-cell-navigator',
         agentRuntime: 'claude',
         cwd: '/workspace/nelson-fleet',
         parentTerminalId: 't1',
@@ -702,7 +702,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       terminal: {
         terminalId: 't9',
         terminalName: 'pwo-okorie',
-        templateName: 'warfare-officer',
+        templateName: 'principal-warfare-officer',
         agentRuntime: 'claude',
         cwd: '/workspace/nelson-fleet/src',
         parentTerminalId: 't8',
@@ -885,7 +885,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       terminal: {
         terminalId: 't11',
         terminalName: 'meo-fen',
-        templateName: 'marine-engineer',
+        templateName: 'marine-engineering-officer',
         agentRuntime: 'claude',
         cwd: '/workspace/nelson-fleet',
         parentTerminalId: 't8',
@@ -961,7 +961,7 @@ export const INITIAL_FLEET_STATE: FleetState = {
       terminal: {
         terminalId: 't12',
         terminalName: 'weo-beynon',
-        templateName: 'weapons-engineer',
+        templateName: 'weapons-engineering-officer',
         agentRuntime: 'claude',
         cwd: '/workspace/nelson-fleet/tests',
         parentTerminalId: 't8',

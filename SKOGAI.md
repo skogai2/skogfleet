@@ -8,6 +8,19 @@ a remake of a older "nelson" claude code-plugin with focus on making each crew m
 - @PERSONAS.md a example of how personas could work in the new setup
 - @personas-index.md a example of how a index could be presented when setting up the squadron
 
+## launching the crew
+
+`npm run crew:install` turns each `crew/<name>.md` plus `crew/.CONTRACT.md` into an hc template in `~/.config/herdr-core/templates`. Edit the crew files, never the templates, then run it again; `npm run crew:check` says if they differ.
+
+```sh
+hc run --bg --name rm-recce --cwd <folder> recce-marine "<task, and who to report to>"
+```
+
+- keep the terminal name from the template's description: the dashboard finds a crew member by it.
+- the runtime (claude, codex, pi) is the seat's `agentRuntime` in `src/data/nelsonFleetData.ts`.
+- a folder the runtime has not been told to trust stops the launch at a dialog, and the task is not sent. codex does the same for new hooks, but hc still says the task was sent, so read its screen.
+- kronsch has no crew file yet, so no template.
+
 ## the old workflow to be replaced and/or updated
 
 1. **sailing orders**: outcome, metric, deadline, constraints, out-of-scope, stop criteria.

@@ -32,9 +32,9 @@ import {
   buildHcReadCommand,
   buildHcRunCommand,
   buildHcSendCommand,
-  buildHcTemplateMarkdown,
   getTerminalStateStyle,
 } from '../utils/hcCommands';
+import { crewTemplateFor } from '../data/crewFiles';
 
 interface OfficerInspectorProps {
   member: CrewMember;
@@ -197,7 +197,7 @@ export const OfficerInspector: React.FC<OfficerInspectorProps> = ({
   const hcReadCmd = buildHcReadCommand(member, 100);
   const hcGetCmd = buildHcGetCommand(member);
   const hcInterruptCmd = buildHcInterruptCommand(member);
-  const templateMd = buildHcTemplateMarkdown(member);
+  const templateMd = crewTemplateFor(member.terminal);
 
   const content = (
     <div

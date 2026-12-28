@@ -1,0 +1,57 @@
+import type { AgentRuntime, FleetState, TerminalBinding } from '../types/fleet.ts';
+
+/** What each runtime is started with. Codex needs `--no-daemon`, or its commands run outside hc. */
+const COMMANDS: Record<AgentRuntime, string> = {
+  claude: 'claude',
+  codex: 'codex --no-daemon --sandbox workspace-write --ask-for-approval on-request',
+  pi: 'pi --provider openai-codex --model gpt-6.1-sol --thinking medium',
+  custom: '<your command>',
+};
+
+/** Marks a template this repo wrote, so the installer never replaces a hand-written one. */
+export const GENERATED = 'generated_from: skogfleet';
+
+/** The hc template for one crew member, made from their `crew/<templateName>.md`. */
+export function crewTemplate(
+  source: string,
+  contract: string,
+  seat: Pick<TerminalBinding, 'templateName' | 'terminalName' | 'agentRuntime'>
+): string {
+  const parts = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const quoted = parts?.[1].match(/^description: (".*")$/m)?.[1];
+  if (!parts || !quoted) throw new Error(`crew/${seat.templateName}.md: no quoted description`);
+  // The dashboard finds a crew member by terminal name, so whoever launches one has to see it.
+  // hc prints the line as it stands, so it takes no YAML quotes.
+  const description = `Launch with --name ${seat.terminalName}. ${JSON.parse(quoted)}`;
+
+  return `---
+type: template
+name: ${seat.templateName}
+description: ${description}
+command: ${COMMANDS[seat.agentRuntime]}
+${GENERATED}/crew/${seat.templateName}.md
+---
+
+${parts[2].trim()}
+
+${contract.trim()}
+`;
+}
+
+/** Names the first fleets were saved with; `reviewer` was somebody else's template. */
+const RENAMED: Record<string, string> = {
+  'petra-vaas/reviewer': 'red-cell-navigator',
+  'james-okorie/warfare-officer': 'principal-warfare-officer',
+  'patrick-fen/marine-engineer': 'marine-engineering-officer',
+  'carys-beynon/weapons-engineer': 'weapons-engineering-officer',
+};
+
+export function renameTemplates(fleet: FleetState): FleetState {
+  return {
+    ...fleet,
+    crew: fleet.crew.map((member) => {
+      const templateName = RENAMED[`${member.id}/${member.terminal.templateName}`];
+      return templateName ? { ...member, terminal: { ...member.terminal, templateName } } : member;
+    }),
+  };
+}

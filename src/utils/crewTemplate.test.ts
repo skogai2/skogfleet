@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { INITIAL_FLEET_STATE } from '../data/nelsonFleetData.ts';
+import { renameTemplates } from './crewTemplate.ts';
+
+const script = path.resolve('scripts/crew-templates.ts');
+const run = (...args: string[]) =>
+  spawnSync(process.execPath, ['--import', 'tsx', script, ...args], { encoding: 'utf8' });
+
+const files = fs.readdirSync('crew').filter((f) => !f.startsWith('.')).sort();
+
+test('every crew file has exactly one seat', () => {
+  const seats = INITIAL_FLEET_STATE.crew.map((m) => `${m.terminal.templateName}.md`);
+  assert.deepEqual(seats.filter((s) => files.includes(s)).sort(), files);
+});
+
+test('install writes them all, check notices drift, hand-written ones are kept', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crew-'));
+  try {
+    assert.equal(run('--check', dir).status, 1);
+    assert.equal(run(dir).status, 0);
+    assert.deepEqual(fs.readdirSync(dir).sort(), files);
+    assert.equal(run('--check', dir).status, 0);
+
+    const recce = path.join(dir, 'recce-marine.md');
+    const text = fs.readFileSync(recce, 'utf8');
+    assert.match(text, /^command: claude$/m);
+    assert.match(text, /^description: Launch with --name rm-recce\. Recce Marine — "Gone/m);
+    assert.match(text, /He does not fix what he finds\.[\s\S]*## Task contract/);
+
+    fs.appendFileSync(recce, 'drift');
+    assert.equal(run('--check', dir).status, 1);
+
+    fs.writeFileSync(recce, 'mine');
+    assert.equal(run(dir).status, 1);
+    assert.equal(fs.readFileSync(recce, 'utf8'), 'mine');
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+
+test('a fleet saved with an old template name gets the new one', () => {
+  const vaas = INITIAL_FLEET_STATE.crew.find((m) => m.id === 'petra-vaas')!;
+  const old = {
+    ...INITIAL_FLEET_STATE,
+    crew: [
+      { ...vaas, terminal: { ...vaas.terminal, templateName: 'reviewer' } },
+      { ...vaas, id: 'sapper', terminal: { ...vaas.terminal, templateName: 'reviewer' } },
+    ],
+  };
+  assert.deepEqual(
+    renameTemplates(old).crew.map((m) => m.terminal.templateName),
+    ['red-cell-navigator', 'reviewer']
+  );
+});

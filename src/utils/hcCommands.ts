@@ -44,38 +44,6 @@ export function buildHcInterruptCommand(member: CrewMember): string {
   return `hc interrupt ${target}`;
 }
 
-export function buildHcTemplateMarkdown(member: CrewMember): string {
-  const runtime = member.terminal.agentRuntime === 'pi'
-    ? 'pi --provider openai-codex --model gpt-6.1-sol --thinking medium'
-    : member.terminal.agentRuntime;
-
-  return `---
-name: ${member.terminal.templateName}
-description: ${member.name} (${member.role}) — ${member.motto}
-command: ${runtime}
----
-
-# ${member.name} — ${member.rankTitle}
-
-**Vessel / Unit:** ${member.vesselOrUnit}
-**Epithet:** "${member.motto}"
-
-## Operating Doctrine
-${member.doctrine}
-
-## Function
-${member.whatTheyDo}
-
-## Signature Discipline
-${member.signatureTrait}
-
-## Terminal Protocol
-- Stay watchable and interactive; never run one-shot print modes.
-- Report findings or blockers directly to your parent terminal via \`hc send $HC_PARENT_TERMINAL_ID\`.
-- Do not spawn child terminals unless explicitly ordered.
-`;
-}
-
 export function getTerminalStateStyle(state: TerminalState): {
   label: string;
   color: string;
