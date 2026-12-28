@@ -8,6 +8,7 @@ interface TopMastheadProps {
   shipStatus: string;
   missionName: string;
   etaDays: number;
+  liveStatus: { text: string; title: string };
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onOpenMobileMenu: () => void;
@@ -32,6 +33,7 @@ export const TopMasthead: React.FC<TopMastheadProps> = ({
   shipStatus,
   missionName,
   etaDays,
+  liveStatus,
   darkMode,
   onToggleDarkMode,
   onOpenMobileMenu,
@@ -114,6 +116,17 @@ export const TopMasthead: React.FC<TopMastheadProps> = ({
 
       {/* Zone 3: Ship Status, Officer Account & Theme Switch */}
       <div className="flex items-center gap-2.5 shrink-0">
+        <span
+          title={liveStatus.title}
+          className="hidden sm:inline px-3 py-1.5 rounded border text-xs whitespace-nowrap"
+          style={{
+            backgroundColor: 'var(--navy-raised)',
+            borderColor: 'var(--navy-border)',
+            color: '#EADEC4',
+          }}
+        >
+          {liveStatus.text}
+        </span>
         <div
           className="hidden 2xl:flex items-center gap-3 px-3 py-1.5 rounded border text-xs"
           style={{

@@ -305,6 +305,7 @@ export const OfficerInspector: React.FC<OfficerInspectorProps> = ({
               >
                 <option value="working">working</option>
                 <option value="idle">idle</option>
+                <option value="done">done</option>
                 <option value="blocked">blocked</option>
                 <option value="error">error</option>
                 <option value="offline">offline</option>

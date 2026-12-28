@@ -12,9 +12,14 @@ import {
   upsertFleetState,
 } from './src/db/fleetRepository.ts';
 import type { FleetState } from './src/types/fleet.ts';
+import { isLoopback, liveFleetStream } from './src/live/bridge.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
+// This machine only, unless a host says otherwise: the live fleet has prompts and replies.
+const HOST = process.env.HOST || '127.0.0.1';
+// By name: hc gives a relaunched terminal a new address.
+const CAPTAIN = process.env.FLEET_CAPTAIN || 'skogai-orchestrator';
 
 function isValidFleetPayload(body: unknown): body is FleetState {
   if (!body || typeof body !== 'object') return false;
@@ -41,6 +46,10 @@ function isValidFleetPayload(body: unknown): body is FleetState {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+
+  if (isLoopback(HOST)) {
+    app.get('/api/live', liveFleetStream(CAPTAIN));
+  }
 
   // Authenticated Fleet State & Event APIs
   app.get('/api/fleet', requireAuth, async (req: AuthRequest, res) => {
@@ -183,8 +192,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Nelson Fleet server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Nelson Fleet server listening on http://${HOST}:${PORT}`);
   });
 }
 
