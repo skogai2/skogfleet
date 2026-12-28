@@ -2,20 +2,12 @@ export type CrewTier = 'Command' | 'Operations' | 'Support' | 'Special';
 
 export type CrewStatus = 'Mission Ready' | 'In Task' | 'Off Duty';
 
-export type TerminalState = 'working' | 'idle' | 'blocked' | 'error' | 'offline';
+export type TerminalState = 'working' | 'idle' | 'done' | 'blocked' | 'error' | 'offline';
 
 export type AgentRuntime = 'claude' | 'pi' | 'codex' | 'custom';
 
-export type HookToolName =
-  | 'Read'
-  | 'Edit'
-  | 'Write'
-  | 'Bash'
-  | 'Grep'
-  | 'hc send'
-  | 'hc read'
-  | 'hc wait'
-  | 'hc run';
+/** A Claude Code tool (`Read`, `mcp__…`) or an hc verb (`hc send`). The set is open. */
+export type HookToolName = string;
 
 export type NavSection =
   | 'crew-quarters'

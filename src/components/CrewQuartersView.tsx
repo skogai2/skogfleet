@@ -203,6 +203,7 @@ export const CrewQuartersView: React.FC<CrewQuartersViewProps> = ({
             <option value="All">hc: all states</option>
             <option value="working">hc: working</option>
             <option value="idle">hc: idle</option>
+            <option value="done">hc: done</option>
             <option value="blocked">hc: blocked</option>
             <option value="error">hc: error</option>
             <option value="offline">hc: offline</option>

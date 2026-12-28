@@ -240,8 +240,8 @@ export const MissionDeckView: React.FC<MissionDeckViewProps> = ({
               <span className="font-semibold" style={{ color: 'var(--ink)' }}>Live Terminal States</span>
               <span className="font-mono-num" style={{ color: 'var(--ink-3)' }}>{crew.length} Bound</span>
             </div>
-            <div className="grid grid-cols-5 gap-2 pt-1 text-center font-mono-num text-[11px]">
-              {(['working', 'idle', 'blocked', 'error', 'offline'] as const).map((st) => {
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1 text-center font-mono-num text-[11px]">
+              {(['working', 'idle', 'done', 'blocked', 'error', 'offline'] as const).map((st) => {
                 const count = crew.filter((c) => c.terminal.terminalState === st).length;
                 const style = getTerminalStateStyle(st);
                 return (

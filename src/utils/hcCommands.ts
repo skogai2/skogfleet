@@ -1,7 +1,8 @@
 import { CrewMember, HookToolName, TerminalState } from '../types/fleet';
 
+/** Single quotes: inside double quotes the shell still runs `$(…)` and backticks. */
 function shellQuote(value: string): string {
-  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
 export function buildHcRunCommand(
@@ -85,6 +86,8 @@ export function getTerminalStateStyle(state: TerminalState): {
       return { label: 'working', color: 'var(--ready)', bg: 'var(--ready-bg)' };
     case 'idle':
       return { label: 'idle', color: 'var(--brass-ink)', bg: 'var(--parchment-deep)' };
+    case 'done':
+      return { label: 'done', color: 'var(--ready)', bg: 'var(--parchment-deep)' };
     case 'blocked':
       return { label: 'blocked', color: 'var(--task)', bg: 'var(--task-bg)' };
     case 'error':
@@ -107,19 +110,10 @@ export interface ParsedHookIngest {
 
 export function parseExternalHcJson(rawJson: string): ParsedHookIngest[] {
   const parsed = JSON.parse(rawJson);
-  const items = Array.isArray(parsed) ? parsed : [parsed];
-  const validStates: TerminalState[] = ['working', 'idle', 'blocked', 'error', 'offline'];
-  const validTools: HookToolName[] = [
-    'Read',
-    'Edit',
-    'Write',
-    'Bash',
-    'Grep',
-    'hc send',
-    'hc read',
-    'hc wait',
-    'hc run',
-  ];
+  // `hc ls` wraps its list in `terminals`; `hc get` prints one terminal.
+  const list = parsed?.terminals ?? parsed;
+  const items = Array.isArray(list) ? list : [list];
+  const validStates: TerminalState[] = ['working', 'idle', 'done', 'blocked', 'error', 'offline'];
 
   return items.map((item) => {
     const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
@@ -130,7 +124,10 @@ export function parseExternalHcJson(rawJson: string): ParsedHookIngest[] {
       (typeof obj.terminalId === 'string' && obj.terminalId) ||
       undefined;
 
-    const rawState = typeof obj.status === 'string' ? obj.status : obj.terminalState;
+    // Text in `hc ls`, an object with `state` in `hc get`.
+    const status =
+      obj.status && typeof obj.status === 'object' ? (obj.status as { state?: unknown }).state : obj.status;
+    const rawState = typeof status === 'string' ? status : obj.terminalState;
     const terminalState = validStates.includes(rawState as TerminalState)
       ? (rawState as TerminalState)
       : undefined;
@@ -144,15 +141,11 @@ export function parseExternalHcJson(rawJson: string): ParsedHookIngest[] {
       (typeof obj.cwd === 'string' && obj.cwd) ||
       undefined;
 
+    // Not hc's own `screen`: that says how the screen was read, such as "exact".
     const screenPreview =
-      (typeof obj.screen === 'string' && obj.screen) ||
-      (typeof obj.lastScreenPreview === 'string' && obj.lastScreenPreview) ||
-      undefined;
+      (typeof obj.lastScreenPreview === 'string' && obj.lastScreenPreview) || undefined;
 
-    const rawTool = typeof obj.tool === 'string' ? obj.tool : undefined;
-    const tool = validTools.includes(rawTool as HookToolName)
-      ? (rawTool as HookToolName)
-      : undefined;
+    const tool = (typeof obj.tool === 'string' && obj.tool) || undefined;
 
     const target = typeof obj.target === 'string' ? obj.target : undefined;
     const summary = typeof obj.summary === 'string' ? obj.summary : undefined;

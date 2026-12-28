@@ -12,6 +12,8 @@ import {
 } from './types/fleet';
 import { parseExternalHcJson } from './utils/hcCommands';
 import { useAuth } from './context/AuthContext';
+import { overlayLive } from './live/overlay';
+import { useLiveFleet } from './live/useLiveFleet';
 import {
   fetchSavedFleet,
   persistHookEvents,
@@ -158,13 +160,28 @@ export const App: React.FC = () => {
     }
   }, [darkMode]);
 
+  // Only for showing: `fleet` is what gets saved, and it never has live data in it.
+  const live = useLiveFleet();
+  const shown = useMemo(() => overlayLive(fleet, live), [fleet, live]);
+  const aboard = shown.crew.filter((c) => live?.crew.some((t) => t.terminalName === c.terminal.terminalName));
+  const liveStatus = !live
+    ? { text: 'Demo data', title: 'No live hc bridge here' }
+    : live.error
+      ? { text: 'hc not answering', title: 'Showing demo data' }
+      : !live.captain
+        ? { text: 'No captain', title: `No terminal named ${live.captainName}` }
+        : {
+            text: `Live · captain ${live.captain.state} · ${aboard.length} aboard`,
+            title: `${live.captainName} is ${live.captain.terminalId}, with ${live.crew.length} terminals under it`,
+          };
+
   const selectedMember = useMemo(() => {
-    return fleet.crew.find((c) => c.id === selectedCrewId) || fleet.crew[0];
-  }, [fleet.crew, selectedCrewId]);
+    return shown.crew.find((c) => c.id === selectedCrewId) || shown.crew[0];
+  }, [shown.crew, selectedCrewId]);
 
   const totalJournals = useMemo(
-    () => fleet.crew.reduce((acc, c) => acc + c.journals.length, 0),
-    [fleet.crew]
+    () => shown.crew.reduce((acc, c) => acc + c.journals.length, 0),
+    [shown.crew]
   );
 
   const openObjectivesCount = useMemo(
@@ -625,6 +642,7 @@ export const App: React.FC = () => {
         shipStatus={fleet.shipStatus}
         missionName={fleet.missionName}
         etaDays={fleet.etaDays}
+        liveStatus={liveStatus}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -667,7 +685,7 @@ export const App: React.FC = () => {
           <div className="flex-1 min-w-0">
             {activeSection === 'crew-quarters' && (
               <CrewQuartersView
-                crew={fleet.crew}
+                crew={shown.crew}
                 selectedCrewId={selectedMember.id}
                 onSelectCrew={handleSelectCrew}
               />
@@ -677,11 +695,11 @@ export const App: React.FC = () => {
               <MissionDeckView
                 missionName={fleet.missionName}
                 shipStatus={fleet.shipStatus}
-                captainTerminalId={fleet.captainTerminalId}
+                captainTerminalId={shown.captainTerminalId}
                 workspaceCwd={fleet.workspaceCwd}
                 voyageDay={fleet.voyageDay}
                 etaDays={fleet.etaDays}
-                crew={fleet.crew}
+                crew={shown.crew}
                 objectives={fleet.objectives}
                 onToggleObjective={handleToggleObjective}
                 onAddObjective={handleAddObjective}
@@ -694,7 +712,7 @@ export const App: React.FC = () => {
 
             {activeSection === 'logs-journals' && (
               <LogsJournalsView
-                crew={fleet.crew}
+                crew={shown.crew}
                 voyageDay={fleet.voyageDay}
                 onAddJournal={handleAddJournal}
                 onIngestHcJson={handleIngestHcJson}
@@ -704,7 +722,7 @@ export const App: React.FC = () => {
 
             {activeSection === 'tools-gear' && (
               <ToolsGearView
-                crew={fleet.crew}
+                crew={shown.crew}
                 onCycleToolStatus={handleCycleToolStatus}
                 onInspectOfficer={handleJumpToOfficer}
               />
@@ -712,14 +730,14 @@ export const App: React.FC = () => {
 
             {activeSection === 'prompts-library' && (
               <PromptsLibraryView
-                crew={fleet.crew}
+                crew={shown.crew}
                 onInspectOfficer={handleJumpToOfficer}
               />
             )}
 
             {activeSection === 'reports' && (
               <ReportsView
-                crew={fleet.crew}
+                crew={shown.crew}
                 voyageDay={fleet.voyageDay}
                 onInspectOfficer={handleJumpToOfficer}
               />
@@ -728,7 +746,7 @@ export const App: React.FC = () => {
             {activeSection === 'ship-systems' && (
               <ShipSystemsView
                 systems={fleet.systems}
-                crew={fleet.crew}
+                crew={shown.crew}
                 onCycleSystemStatus={handleCycleSystemStatus}
                 onLogFaultNote={handleLogFaultNote}
                 onInspectOfficer={handleJumpToOfficer}
@@ -738,7 +756,7 @@ export const App: React.FC = () => {
             {activeSection === 'map-charts' && (
               <MapChartsView
                 waypoints={fleet.waypoints}
-                crew={fleet.crew}
+                crew={shown.crew}
                 onUpdatePencilNote={handleUpdatePencilNote}
                 onInspectOfficer={handleJumpToOfficer}
               />
@@ -758,7 +776,7 @@ export const App: React.FC = () => {
           {activeSection === 'crew-quarters' && (
             <OfficerInspector
               member={selectedMember}
-              captainTerminalId={fleet.captainTerminalId}
+              captainTerminalId={shown.captainTerminalId}
               activeTab={inspectorTab}
               onTabChange={setInspectorTab}
               onUpdateStatus={handleUpdateStatus}
