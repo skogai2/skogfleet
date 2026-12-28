@@ -17,7 +17,7 @@ const SAMPLE_HC_INGEST = JSON.stringify(
       id: 't10',
       name: 'no-marlowe',
       status: 'working',
-      foreground: { cwd: '~/dev/fleet' },
+      foreground: { cwd: '/home/skogix/dev/fleet/charts' },
       tool: 'Edit',
       target: 'charts/north-reach-corridor.json',
       summary: 'Re-plotted fog contingency bearing +4 cables west of shoal',
