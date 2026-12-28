@@ -41,5 +41,11 @@
   "devDependencies": {
     "@types/node": "^22.14.0",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "@firebase/util": true,
+    "@google/genai": true,
+    "protobufjs": true
   }
 }

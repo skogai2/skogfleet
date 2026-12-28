@@ -2,3 +2,4 @@
 /.skogai/logs/log.jsonl
 /dist
 /.env
+/.skogai/logs/journal.md
