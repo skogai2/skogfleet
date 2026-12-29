@@ -16,7 +16,7 @@ a remake of a older "nelson" claude code-plugin with focus on making each crew m
 hc run --bg --name rm-recce --cwd <folder> recce-marine "<task, and who to report to>"
 ```
 
-- on the machine with the hub's `skogai herdr` timer, every crew member already has a pane with their name in the `fleet` space, asleep. wake one with enter there, or with `hc send rm-recce "<task>"`; `hc run` with that name is refused. the panes are listed in the hub's `config/commands/herdr/panes.json`.
+- in the hub, `skogai herdr crew on` opens a sleeping pane with each crew member's name in the `fleet` space (`crew off` closes them, `up rm-recce` opens one). wake one with enter there, or with `hc send rm-recce "<task>"`; `hc run` with that name is refused. the panes are listed in the hub's `config/commands/herdr/panes.json`.
 - keep the terminal name from the template's description: the dashboard finds a crew member by it.
 - in the dashboard, a crew member's terminal tab has "Launch from Claude Code" while a captain is live on this machine and they are not up. it is a `claude-cli://` link: press enter in the terminal it opens to start them.
 - if that link opens a browser or nothing on linux: outside gnome and kde, `xdg-open` cannot read the quoted program path in claude's `claude-code-url-handler.desktop`. use the copy button instead, or remove the quotes.
