@@ -6,7 +6,8 @@ const COMMANDS: Record<AgentRuntime, string> = {
   // Without network access the sandbox also blocks hc's socket, and the crew cannot report back.
   codex:
     'codex --no-daemon --sandbox workspace-write -c sandbox_workspace_write.network_access=true --ask-for-approval on-request',
-  pi: 'pi --provider openai-codex --model gpt-6.1-sol --thinking medium',
+  // -ne: with extensions, Trail's starts a new pi for each of its hooks, and those start more.
+  pi: 'pi -ne --provider openai-codex --model gpt-6.1-sol --thinking medium',
   custom: '<your command>',
 };
 
