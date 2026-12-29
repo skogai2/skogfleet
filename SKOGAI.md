@@ -22,6 +22,7 @@ hc run --bg --name rm-recce --cwd <folder> recce-marine "<task, and who to repor
 - if that link opens a browser or nothing on linux: outside gnome and kde, `xdg-open` cannot read the quoted program path in claude's `claude-code-url-handler.desktop`. use the copy button instead, or remove the quotes.
 - the runtime (claude, codex, pi) is the seat's `agentRuntime` in `src/data/nelsonFleetData.ts`.
 - a folder the runtime has not been told to trust stops the launch at a dialog, and the task is not sent. codex does the same for new hooks, but hc still says the task was sent, so read its screen.
+- codex crew run with network access, because the sandbox otherwise blocks `hc` and they cannot report. `hc` can start programs outside the sandbox, so do not count on it to contain them; the plan is to run the crew as separate users.
 - kronsch has no crew file yet, so no template.
 
 ## serving it on a public name

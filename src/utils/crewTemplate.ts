@@ -3,7 +3,9 @@ import type { AgentRuntime, FleetState, TerminalBinding } from '../types/fleet.t
 /** What each runtime is started with. Codex needs `--no-daemon`, or its commands run outside hc. */
 const COMMANDS: Record<AgentRuntime, string> = {
   claude: 'claude',
-  codex: 'codex --no-daemon --sandbox workspace-write --ask-for-approval on-request',
+  // Without network access the sandbox also blocks hc's socket, and the crew cannot report back.
+  codex:
+    'codex --no-daemon --sandbox workspace-write -c sandbox_workspace_write.network_access=true --ask-for-approval on-request',
   pi: 'pi --provider openai-codex --model gpt-6.1-sol --thinking medium',
   custom: '<your command>',
 };
